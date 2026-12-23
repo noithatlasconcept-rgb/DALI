@@ -21,6 +21,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 const DALI_LOGO_SRC = '/assets/aistudio/image_690a7690.png';
 const DALI_FACEBOOK_URL = 'https://www.facebook.com/lynhuabaobidali/';
+const PROMO_DISCOUNT_RATE = 0.3;
+const PROMO_CODE = 'DALI30';
 
 type HeroShowcaseId =
   | 'crimson-14oz'
@@ -38,8 +40,10 @@ interface QuoteItem {
   ink: InkSystemId;
   lid: LidTypeId;
   qty: number;
+  originalUnitPrice: number;
   unitPrice: number;
   subtotal: number;
+  promoApplied: boolean;
   brandTitle: string;
 }
 
@@ -401,6 +405,10 @@ export default function App() {
   const [customLogoSrc, setCustomLogoSrc] = useState<string>(DALI_LOGO_SRC);
   const [isCustomLogo, setIsCustomLogo] = useState<boolean>(false);
 
+  // Promotional 30% Deal state
+  const [promoBannerVisible, setPromoBannerVisible] = useState<boolean>(true);
+  const [promoDealActive, setPromoDealActive] = useState<boolean>(true);
+
   // Order Configurator state (defaults to 14oz 2-layer offset benchmark!)
   const [cupSize, setCupSize] = useState<CupSizeId>('14oz');
   const [paperStock, setPaperStock] = useState<PaperStockId>('double-wall');
@@ -423,6 +431,7 @@ export default function App() {
   const [confirmedQuote, setConfirmedQuote] = useState<{
     code: string;
     total: number;
+    saved: number;
     totalCups: number;
     shop: string;
   } | null>(null);
@@ -559,9 +568,19 @@ export default function App() {
     selectedStockObj.addPrice +
     selectedInkObj.addPrice +
     selectedLidObj.addPrice;
-  const discountedUnitPrice =
+  const tierUnitPrice =
     Math.round((rawUnitPrice * (1 - selectedTierObj.discount)) / 10) * 10;
-  const currentSubtotal = discountedUnitPrice * qtyTier;
+  const finalUnitPrice = promoDealActive
+    ? Math.round((tierUnitPrice * (1 - PROMO_DISCOUNT_RATE)) / 10) * 10
+    : tierUnitPrice;
+  const originalSubtotal = tierUnitPrice * qtyTier;
+  const currentSubtotal = finalUnitPrice * qtyTier;
+  const currentSavings = originalSubtotal - currentSubtotal;
+
+  const activateDealAndScroll = () => {
+    setPromoDealActive(true);
+    document.getElementById('order')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   const handleHeroPick = (item: (typeof HERO_SHOWCASE_ITEMS)[number]) => {
     setHeroShowcaseId(item.id);
@@ -644,8 +663,10 @@ export default function App() {
       ink: inkSystem,
       lid: lidType,
       qty: qtyTier,
-      unitPrice: discountedUnitPrice,
+      originalUnitPrice: tierUnitPrice,
+      unitPrice: finalUnitPrice,
       subtotal: currentSubtotal,
+      promoApplied: promoDealActive,
       brandTitle: brandTitle.trim() || 'DALI',
     };
     setQuoteBag((prev) => [...prev, newItem]);
@@ -660,11 +681,16 @@ export default function App() {
     e.preventDefault();
     if (quoteBag.length === 0) return;
     const total = quoteBag.reduce((acc, item) => acc + item.subtotal, 0);
+    const saved = quoteBag.reduce(
+      (acc, item) => acc + (item.originalUnitPrice - item.unitPrice) * item.qty,
+      0
+    );
     const totalCups = quoteBag.reduce((acc, item) => acc + item.qty, 0);
     const code = `DALI-${Math.floor(1000 + Math.random() * 8999)}`;
     setConfirmedQuote({
       code,
       total,
+      saved,
       totalCups,
       shop: shopName.trim() || 'Quý khách hàng',
     });
@@ -672,14 +698,48 @@ export default function App() {
   };
 
   const bagTotalPrice = quoteBag.reduce((sum, item) => sum + item.subtotal, 0);
+  const bagTotalSavings = quoteBag.reduce(
+    (sum, item) => sum + (item.originalUnitPrice - item.unitPrice) * item.qty,
+    0
+  );
   const bagTotalCups = quoteBag.reduce((sum, item) => sum + item.qty, 0);
 
   return (
     <>
       <div className="grain-overlay" aria-hidden="true" />
 
+      {/* Slim Dismissible 30% Promotional Top Bar */}
+      {promoBannerVisible && (
+        <div className="promo-bar" role="region" aria-label="Khuyến mãi giảm 30%">
+          <div className="promo-bar-inner">
+            <span className="promo-bar-text">
+              Deal khuyến mãi DALI: Giảm ngay 30% đơn in ly giấy Offset 6 màu ·
+              Mã <span className="promo-bar-code">{PROMO_CODE}</span>
+            </span>
+            <button
+              type="button"
+              className="promo-bar-cta"
+              onClick={activateDealAndScroll}
+            >
+              Áp dụng -30%
+            </button>
+            <button
+              type="button"
+              className="promo-bar-close"
+              aria-label="Đóng thanh khuyến mãi"
+              onClick={() => setPromoBannerVisible(false)}
+            >
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Strict 3-Zone Top Bar */}
-      <header className="site-header" id="site-header">
+      <header
+        className={`site-header${promoBannerVisible ? ' has-promo' : ''}`}
+        id="site-header"
+      >
         <div className="container header-inner">
           <a href="#hero" className="brand-lockup" aria-label="DALI Trang chủ">
             <span className="brand-logo-circle">
@@ -755,9 +815,13 @@ export default function App() {
               </p>
 
               <div className="hero-actions">
-                <a href="#order" className="btn btn-primary">
-                  Tính báo giá ngay
-                </a>
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={activateDealAndScroll}
+                >
+                  Nhận deal giảm 30%
+                </button>
                 <a href="#gallery" className="btn btn-ghost">
                   Xem bộ sưu tập mẫu
                 </a>
@@ -765,16 +829,16 @@ export default function App() {
 
               <div className="hero-specs-strip">
                 <div className="hero-spec-item">
+                  <span className="hero-spec-val">-30%</span>
+                  <span className="hero-spec-key">Deal mã {PROMO_CODE}</span>
+                </div>
+                <div className="hero-spec-item">
                   <span className="hero-spec-val">6 Màu</span>
                   <span className="hero-spec-key">CMYK + 2 Spot Pantone</span>
                 </div>
                 <div className="hero-spec-item">
                   <span className="hero-spec-val">14 oz 2 Lớp</span>
                   <span className="hero-spec-key">Cách nhiệt chuẩn F&amp;B</span>
-                </div>
-                <div className="hero-spec-item">
-                  <span className="hero-spec-val">1.000 ly</span>
-                  <span className="hero-spec-key">Nhận in số lượng linh hoạt</span>
                 </div>
               </div>
             </div>
@@ -1187,14 +1251,44 @@ export default function App() {
               </span>
               <h2 className="section-title">Ly Giấy Offset 6 Màu DALI</h2>
               <div className="order-price-row">
+                {promoDealActive && (
+                  <span className="order-price-original">
+                    {formatVND(tierUnitPrice)}
+                  </span>
+                )}
                 <p className="order-price" id="order-price">
-                  {formatVND(discountedUnitPrice)} / ly
+                  {formatVND(finalUnitPrice)} / ly
                 </p>
                 <span className="order-availability">
-                  {selectedTierObj.discount > 0
-                    ? `Đã giảm ${Math.round(selectedTierObj.discount * 100)}% theo số lượng · ${selectedTierObj.leadTime}`
-                    : `Giá tiêu chuẩn · ${selectedTierObj.leadTime}`}
+                  {promoDealActive
+                    ? `Đã áp dụng Deal -30% (${PROMO_CODE}) · ${selectedTierObj.leadTime}`
+                    : selectedTierObj.discount > 0
+                      ? `Giảm ${Math.round(selectedTierObj.discount * 100)}% theo số lượng · ${selectedTierObj.leadTime}`
+                      : `Giá tiêu chuẩn · ${selectedTierObj.leadTime}`}
                 </span>
+              </div>
+
+              <div
+                className={`deal-toggle-bar${promoDealActive ? ' is-active' : ''}`}
+              >
+                <div className="deal-toggle-info">
+                  <span className="deal-toggle-title">
+                    Deal Khuyến Mãi 30% · Mã {PROMO_CODE}
+                  </span>
+                  <span className="deal-toggle-sub">
+                    {promoDealActive
+                      ? `Bạn đang tiết kiệm ngay ${formatVND(currentSavings)} cho đơn ${qtyTier.toLocaleString('vi-VN')} ly`
+                      : 'Bấm để áp dụng giảm trực tiếp 30% vào đơn báo giá'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className={`deal-toggle-btn${promoDealActive ? ' is-active' : ''}`}
+                  aria-pressed={promoDealActive}
+                  onClick={() => setPromoDealActive((v) => !v)}
+                >
+                  {promoDealActive ? 'Đã áp dụng -30%' : 'Áp dụng -30%'}
+                </button>
               </div>
 
               <div className="config-group">
@@ -1292,12 +1386,16 @@ export default function App() {
                   <span className="spec-key">Quy cách giấy</span>
                   <span className="spec-val">{selectedStockObj.desc}</span>
                 </div>
-                <div className="spec-row">
-                  <span className="spec-key">Thiết kế &amp; ra bản kẽm</span>
-                  <span className="spec-val">
-                    Miễn phí lên mockup 3D duyệt mẫu
-                  </span>
-                </div>
+                {promoDealActive && (
+                  <div className="spec-row">
+                    <span className="spec-key">
+                      Ưu đãi Deal 30% ({PROMO_CODE})
+                    </span>
+                    <span className="spec-val spec-val-accent">
+                      -{formatVND(currentSavings)}
+                    </span>
+                  </div>
+                )}
                 <div className="spec-row">
                   <span className="spec-key">
                     Tổng tạm tính ({qtyTier.toLocaleString('vi-VN')} ly)
@@ -1457,6 +1555,9 @@ export default function App() {
                 <strong className="tabular-nums">
                   {formatVND(confirmedQuote.total)}
                 </strong>
+                {confirmedQuote.saved > 0
+                  ? `, đã tiết kiệm ${formatVND(confirmedQuote.saved)} với mã ${PROMO_CODE}`
+                  : ''}
                 ). Nhắn mã đơn qua Fanpage DALI để nhận file duyệt mẫu 3D ngay.
               </p>
               <a
@@ -1509,7 +1610,8 @@ export default function App() {
                         <strong className="tabular-nums">
                           {item.qty.toLocaleString('vi-VN')} ly
                         </strong>{' '}
-                        ({formatVND(item.unitPrice)}/ly)
+                        ({formatVND(item.unitPrice)}/ly
+                        {item.promoApplied ? ` · Mã ${PROMO_CODE} -30%` : ''})
                       </div>
                       <div className="bag-item-price tabular-nums">
                         {formatVND(item.subtotal)}
@@ -1563,6 +1665,14 @@ export default function App() {
         </div>
 
         <div className="drawer-footer" hidden={quoteBag.length === 0}>
+          {bagTotalSavings > 0 && (
+            <div className="drawer-savings-row">
+              <span>Tiết kiệm Deal 30% ({PROMO_CODE})</span>
+              <span className="tabular-nums">
+                -{formatVND(bagTotalSavings)}
+              </span>
+            </div>
+          )}
           <div className="drawer-total-row">
             <span>Tạm tính ({bagTotalCups.toLocaleString('vi-VN')} ly)</span>
             <span className="drawer-total tabular-nums">

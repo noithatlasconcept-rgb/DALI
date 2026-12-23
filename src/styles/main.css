@@ -145,6 +145,87 @@ textarea:focus-visible,
   background-size: 24px 24px;
 }
 
+/* Slim Dismissible 30% Promo Bar (36px) */
+.promo-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 55;
+  background: var(--accent);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-bar-inner {
+  width: 100%;
+  max-width: 1280px;
+  padding-inline: clamp(16px, 4vw, 48px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  position: relative;
+}
+
+.promo-bar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.promo-bar-code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.promo-bar-cta {
+  padding: 4px 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.promo-bar-cta:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.promo-bar-close {
+  position: absolute;
+  right: clamp(12px, 3vw, 36px);
+  width: 28px;
+  height: 28px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promo-bar-close:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.14);
+}
+
 /* Strict 3-Zone Top Bar (64px) */
 .site-header {
   position: fixed;
@@ -157,6 +238,11 @@ textarea:focus-visible,
   -webkit-backdrop-filter: blur(18px);
   background: var(--glass-bg);
   border-bottom: 1px solid var(--border);
+  transition: top 200ms var(--ease-out);
+}
+
+.site-header.has-promo {
+  top: 36px;
 }
 
 .header-inner {
@@ -382,7 +468,7 @@ textarea:focus-visible,
 .hero {
   position: relative;
   min-height: 100dvh;
-  padding-top: 96px;
+  padding-top: 124px;
   padding-bottom: 64px;
   display: flex;
   align-items: center;
@@ -1418,8 +1504,17 @@ textarea:focus-visible,
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
   margin-top: 10px;
+}
+
+.order-price-original {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
 }
 
 .order-price {
@@ -1433,6 +1528,69 @@ textarea:focus-visible,
 .order-availability {
   font-size: 13.5px;
   color: var(--text-secondary);
+}
+
+.deal-toggle-bar {
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.deal-toggle-bar.is-active {
+  border-color: var(--accent);
+  background: var(--surface-elevated);
+}
+
+.deal-toggle-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.deal-toggle-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.deal-toggle-sub {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
+.deal-toggle-btn {
+  padding: 8px 14px;
+  min-height: 36px;
+  border-radius: var(--radius-inner);
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.deal-toggle-btn.is-active {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.drawer-savings-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 6px;
 }
 
 .config-group {
