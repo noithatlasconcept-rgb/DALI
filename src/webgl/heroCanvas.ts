@@ -1,4 +1,4 @@
-// Procedural WebGL2 Acoustic Standing-Wave & Harmonic Field Shader
+// Procedural WebGL2 Offset Halftone & Ink-Roller Harmonic Backdrop for DALI
 export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
   if (!canvas) return () => {};
   const gl = canvas.getContext('webgl2', {
@@ -31,36 +31,38 @@ export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
     float aspect = u_res.x / max(u_res.y, 1.0);
     vec2 p = (uv - 0.5) * vec2(aspect, 1.0);
 
-    // Acoustic standing wave interference from two off-axis driver centers
-    vec2 srcA = vec2(0.32 * aspect, 0.04);
-    vec2 srcB = (u_mouse - 0.5) * vec2(aspect, 1.0);
+    vec2 stageCenter = vec2(0.30 * aspect, 0.0);
+    vec2 mPos = (u_mouse - 0.5) * vec2(aspect, 1.0);
 
-    float dA = length(p - srcA);
-    float dB = length(p - srcB);
+    float dStage = length(p - stageCenter);
+    float dMouse = length(p - mPos);
 
-    float waveA = sin(dA * 22.0 - u_time * 0.85) * exp(-dA * 1.35);
-    float waveB = sin(dB * 16.0 - u_time * 0.65) * exp(-dB * 2.0);
-    float field = waveA * 0.62 + waveB * 0.38;
+    // Subtle offset printing roller harmonic ripples
+    float wave = sin(dStage * 18.0 - u_time * 0.7) * exp(-dStage * 1.45);
+    float iso = abs(fract(wave * 3.0 + dStage * 3.6 - u_time * 0.04) - 0.5);
+    float line = smoothstep(0.465, 0.496, iso) * smoothstep(1.3, 0.14, dStage);
 
-    // Fine iso-pressure contour lines
-    float iso = abs(fract(field * 3.8 + dA * 4.5 - u_time * 0.06) - 0.5);
-    float line = smoothstep(0.465, 0.495, iso) * smoothstep(1.35, 0.12, dA);
+    // Fine 45-degree offset screen micro-pattern near pointer
+    vec2 rot = mat2(0.707, -0.707, 0.707, 0.707) * (p * 42.0);
+    float dotGrid = smoothstep(0.32, 0.48, length(fract(rot) - 0.5));
+    float screenMask = (1.0 - dotGrid) * exp(-dMouse * dMouse * 4.5);
 
-    float glow = exp(-dB * dB * 2.6);
-    float stageGlow = exp(-dA * dA * 2.2);
+    float stageGlow = exp(-dStage * dStage * 2.1);
+    float mouseGlow = exp(-dMouse * dMouse * 2.8);
 
-    // Architectural Studio Chalk (light) & Obsidian Carbon (dark) with Cobalt Blue accent
-    vec3 lightBg = vec3(0.957, 0.965, 0.976);
-    vec3 lightAccent = vec3(0.141, 0.294, 0.541);
-    vec3 darkBg = vec3(0.043, 0.055, 0.078);
-    vec3 darkAccent = vec3(0.306, 0.494, 0.878);
+    // DALI Cupstock Paper White (light) & Press Charcoal (dark) with DALI Crimson Red
+    vec3 lightBg = vec3(0.976, 0.973, 0.965);
+    vec3 lightAccent = vec3(0.831, 0.133, 0.157);
+    vec3 darkBg = vec3(0.071, 0.067, 0.063);
+    vec3 darkAccent = vec3(0.933, 0.231, 0.255);
 
     vec3 baseCol = mix(lightBg, darkBg, u_isDark);
-    vec3 cobaltCol = mix(lightAccent, darkAccent, u_isDark);
+    vec3 daliRed = mix(lightAccent, darkAccent, u_isDark);
 
     vec3 col = baseCol;
-    col = mix(col, cobaltCol, (glow * 0.11 + stageGlow * 0.09) * (u_isDark > 0.5 ? 1.55 : 0.85));
-    col = mix(col, cobaltCol, line * (u_isDark > 0.5 ? 0.18 : 0.11));
+    col = mix(col, daliRed, (mouseGlow * 0.07 + stageGlow * 0.065) * (u_isDark > 0.5 ? 1.65 : 0.95));
+    col = mix(col, daliRed, line * (u_isDark > 0.5 ? 0.14 : 0.08));
+    col = mix(col, daliRed, screenMask * (u_isDark > 0.5 ? 0.12 : 0.07));
 
     outColor = vec4(col, 1.0);
   }`;
@@ -111,9 +113,9 @@ export function initHeroCanvas(canvas: HTMLCanvasElement | null): () => void {
   const uRes = gl.getUniformLocation(prog, 'u_res');
   const uIsDark = gl.getUniformLocation(prog, 'u_isDark');
 
-  let mouseX = 0.72;
+  let mouseX = 0.7;
   let mouseY = 0.52;
-  let targetX = 0.72;
+  let targetX = 0.7;
   let targetY = 0.52;
   let rafId = 0;
 

@@ -1,12 +1,12 @@
-// Interactive 3D Rotating 50mm Beryllium Acoustic Driver Wireframe
+// Interactive 3D Rotating Conical Double-PE Paper Cup Architectural Wireframe
 export function initSpecsCanvas(canvas: HTMLCanvasElement | null): () => void {
   if (!canvas) return () => {};
   const ctx = canvas.getContext('2d');
   if (!ctx) return () => {};
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let angle = 0.4;
-  const targetSpeed = 0.007;
+  let angle = 0;
+  const targetSpeed = 0.008;
   let hoverBoost = 0;
   let rafId = 0;
 
@@ -21,7 +21,7 @@ export function initSpecsCanvas(canvas: HTMLCanvasElement | null): () => void {
   };
 
   const onEnter = () => {
-    hoverBoost = 0.016;
+    hoverBoost = 0.018;
   };
   const onLeave = () => {
     hoverBoost = 0;
@@ -33,16 +33,16 @@ export function initSpecsCanvas(canvas: HTMLCanvasElement | null): () => void {
   window.addEventListener('resize', resize, { passive: true });
   resize();
 
-  // Concentric transducer diaphragm, voice-coil, magnet ring, and acoustic housing cross-sections
-  const driverLayers = [
-    { z: -0.52, r: 0.34, accent: false }, // Rear neodymium magnet housing
-    { z: -0.34, r: 0.44, accent: false }, // Voice coil former
-    { z: -0.14, r: 0.68, accent: false }, // Rear damped chamber
-    { z: 0.0, r: 0.84, accent: true },    // Beryllium diaphragm surround
-    { z: 0.14, r: 0.56, accent: true },   // Beryllium dome inflection
-    { z: 0.24, r: 0.28, accent: true },   // Center acoustic phase dome
-    { z: 0.36, r: 0.88, accent: false },  // Machined aluminum baffle lip
-    { z: 0.52, r: 0.78, accent: false },  // Ear cushion acoustic seal
+  // Conical paper cup rings from bottom recess to rolled top lip
+  const cupRings = [
+    { y: -0.92, r: 0.43, accent: false }, // Bottom recessed base
+    { y: -0.82, r: 0.45, accent: false }, // Base crimp seal
+    { y: -0.45, r: 0.52, accent: false }, // Lower body
+    { y: 0.0, r: 0.6, accent: true },     // 6-color print wrap band center
+    { y: 0.45, r: 0.67, accent: false },  // Upper body
+    { y: 0.82, r: 0.74, accent: false },  // Pre-rim taper
+    { y: 0.92, r: 0.79, accent: true },   // Rolled paper lip outer
+    { y: 0.97, r: 0.76, accent: true },   // Rolled paper lip top
   ];
 
   const draw = () => {
@@ -53,72 +53,48 @@ export function initSpecsCanvas(canvas: HTMLCanvasElement | null): () => void {
 
     const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
     const strokeMain = isDark
-      ? 'rgba(232, 238, 247, 0.24)'
-      : 'rgba(17, 21, 28, 0.2)';
+      ? 'rgba(244, 242, 238, 0.24)'
+      : 'rgba(24, 23, 22, 0.22)';
     const strokeAccent = isDark
-      ? 'rgba(92, 142, 242, 0.85)'
-      : 'rgba(36, 75, 138, 0.85)';
+      ? 'rgba(238, 59, 65, 0.88)'
+      : 'rgba(212, 34, 40, 0.88)';
 
-    const cx = w * 0.7;
-    const cy = h * 0.46;
-    const radius = Math.min(w, h) * 0.38;
+    const cx = w * 0.72;
+    const cy = h * 0.48;
+    const scaleY = Math.min(w, h) * 0.36;
+    const scaleX = scaleY * 0.82;
 
     if (!prefersReduced) {
       angle += targetSpeed + hoverBoost;
     }
 
-    const tiltX = 0.55;
-    const cosY = Math.cos(angle);
-    const sinY = Math.sin(angle);
-    const cosX = Math.cos(tiltX);
-    const sinX = Math.sin(tiltX);
+    ctx.lineWidth = Math.max(1.2, w / 440);
 
-    const project = (x: number, y: number, z: number) => {
-      // Rotate around Y then tilt around X
-      const rx = x * cosY - z * sinY;
-      const rz = x * sinY + z * cosY;
-      const ry = y * cosX - rz * sinX;
-      return {
-        px: cx + rx * radius,
-        py: cy + ry * radius,
-      };
-    };
-
-    ctx.lineWidth = Math.max(1.2, w / 460);
-
-    // Draw concentric acoustic driver rings
-    const segments = 48;
-    for (let i = 0; i < driverLayers.length; i++) {
-      const layer = driverLayers[i];
+    for (let i = 0; i < cupRings.length; i++) {
+      const { y, r, accent } = cupRings[i];
       ctx.beginPath();
-      ctx.strokeStyle = layer.accent ? strokeAccent : strokeMain;
-      for (let s = 0; s <= segments; s++) {
-        const theta = (s / segments) * Math.PI * 2;
-        const pt = project(
-          Math.cos(theta) * layer.r,
-          Math.sin(theta) * layer.r,
-          layer.z
-        );
-        if (s === 0) ctx.moveTo(pt.px, pt.py);
-        else ctx.lineTo(pt.px, pt.py);
-      }
+      ctx.strokeStyle = accent ? strokeAccent : strokeMain;
+      const rx = r * scaleX;
+      const ry = r * scaleX * 0.24;
+      const py = cy - y * scaleY;
+      ctx.ellipse(cx, py, rx, ry, 0, 0, Math.PI * 2);
       ctx.stroke();
     }
 
-    // Draw radial structural struts connecting baffle to diaphragm & magnet
-    const spokes = 12;
-    for (let m = 0; m < spokes; m++) {
-      const theta = (m / spokes) * Math.PI * 2;
-      const c = Math.cos(theta);
-      const s = Math.sin(theta);
+    const meridians = 14;
+    for (let m = 0; m < meridians; m++) {
+      const theta = angle + (m * Math.PI * 2) / meridians;
+      const cosT = Math.cos(theta);
+      const sinT = Math.sin(theta);
 
       ctx.beginPath();
-      ctx.strokeStyle = m % 3 === 0 ? strokeAccent : strokeMain;
-      for (let i = 0; i < driverLayers.length; i++) {
-        const layer = driverLayers[i];
-        const pt = project(c * layer.r, s * layer.r, layer.z);
-        if (i === 0) ctx.moveTo(pt.px, pt.py);
-        else ctx.lineTo(pt.px, pt.py);
+      ctx.strokeStyle = m % 4 === 0 ? strokeAccent : strokeMain;
+      for (let i = 0; i < cupRings.length; i++) {
+        const { y, r } = cupRings[i];
+        const px = cx + cosT * r * scaleX;
+        const py = cy - y * scaleY + sinT * r * scaleX * 0.24;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
       }
       ctx.stroke();
     }
