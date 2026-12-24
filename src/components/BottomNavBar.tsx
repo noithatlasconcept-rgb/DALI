@@ -4,19 +4,17 @@ import {
   useGlassSpecularPointer,
 } from '../hooks/useAdaptiveGlass';
 
-export type NavTabId = 'home' | 'studio' | 'quote' | 'inbox';
+export type NavTabId = 'home' | 'studio' | 'quote' | 'contact';
 
 export interface BottomNavItem {
   id: NavTabId;
   href: string;
   label: string;
-  badgeCount?: number;
 }
 
 interface BottomNavBarProps {
   activeTab: NavTabId;
   theme: 'light' | 'dark';
-  inboxUnreadCount: number;
   onSelectTab: (tab: NavTabId) => void;
 }
 
@@ -116,7 +114,7 @@ function TabIcon({ id, active }: { id: NavTabId; active: boolean }) {
         </svg>
       );
 
-    case 'inbox':
+    case 'contact':
       return active ? (
         <svg
           width="22"
@@ -128,7 +126,7 @@ function TabIcon({ id, active }: { id: NavTabId; active: boolean }) {
           <path
             fillRule="evenodd"
             clipRule="evenodd"
-            d="M5.478 3.605A2.25 2.25 0 0 1 7.66 2h8.68a2.25 2.25 0 0 1 2.182 1.605l2.332 8.163c.097.34.146.692.146 1.045V18.75A2.25 2.25 0 0 1 18.75 21H5.25A2.25 2.25 0 0 1 3 18.75v-5.937c0-.353.049-.705.146-1.045l2.332-8.163ZM4.826 12.75h3.799a1.5 1.5 0 0 1 1.342.83l.526 1.052a1.5 1.5 0 0 0 1.341.829h.332a1.5 1.5 0 0 0 1.341-.83l.526-1.051a1.5 1.5 0 0 1 1.342-.83h3.799l-1.998-6.993a.75.75 0 0 0-.727-.507H7.551a.75.75 0 0 0-.727.507l-1.998 6.993Z"
+            d="M1.5 4.5a3 3 0 0 1 3-3h1.372c.86 0 1.61.586 1.819 1.42l1.105 4.423a1.875 1.875 0 0 1-.694 1.955l-1.293.97c-.135.101-.164.249-.126.352a11.285 11.285 0 0 0 6.697 6.697c.103.038.25.009.352-.126l.97-1.293a1.875 1.875 0 0 1 1.955-.694l4.423 1.105c.834.209 1.42.959 1.42 1.82V19.5a3 3 0 0 1-3 3h-2.25C8.552 22.5 1.5 15.448 1.5 6.75V4.5Z"
           />
         </svg>
       ) : (
@@ -143,8 +141,7 @@ function TabIcon({ id, active }: { id: NavTabId; active: boolean }) {
           strokeLinejoin="round"
           aria-hidden="true"
         >
-          <path d="M3.75 13h4.5l1.5 2.5h4.5l1.5-2.5h4.5" />
-          <path d="M5.45 5.11 3.75 13v5.25A1.75 1.75 0 0 0 5.5 20h13a1.75 1.75 0 0 0 1.75-1.75V13l-1.7-7.89A1.75 1.75 0 0 0 16.84 3.75H7.16a1.75 1.75 0 0 0-1.71 1.36Z" />
+          <path d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z" />
         </svg>
       );
   }
@@ -153,7 +150,6 @@ function TabIcon({ id, active }: { id: NavTabId; active: boolean }) {
 export default function BottomNavBar({
   activeTab,
   theme,
-  inboxUnreadCount,
   onSelectTab,
 }: BottomNavBarProps) {
   const dockRef = useRef<HTMLDivElement | null>(null);
@@ -164,12 +160,7 @@ export default function BottomNavBar({
     { id: 'home', href: '#home', label: 'Trang chủ' },
     { id: 'studio', href: '#studio', label: 'Kỹ thuật' },
     { id: 'quote', href: '#quote', label: 'Báo giá' },
-    {
-      id: 'inbox',
-      href: '#inbox',
-      label: 'Inbox',
-      badgeCount: inboxUnreadCount,
-    },
+    { id: 'contact', href: '#contact', label: 'Liên hệ' },
   ];
 
   const handleNavClick = (
@@ -190,7 +181,6 @@ export default function BottomNavBar({
         <div className="bottom-nav-inner">
           {items.map((item) => {
             const isActive = activeTab === item.id;
-            const badge = item.badgeCount ?? 0;
 
             return (
               <a
@@ -202,14 +192,6 @@ export default function BottomNavBar({
               >
                 <span className="bottom-nav-icon-wrap">
                   <TabIcon id={item.id} active={isActive} />
-                  {badge > 0 && (
-                    <span
-                      className="bottom-nav-badge tabular-nums"
-                      aria-label={`${badge} tin chưa đọc`}
-                    >
-                      {badge > 99 ? '99+' : badge}
-                    </span>
-                  )}
                 </span>
                 <span className="bottom-nav-label">{item.label}</span>
               </a>

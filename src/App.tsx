@@ -11,7 +11,8 @@ import CupShowcaseMarquee, {
 } from './components/CupShowcaseMarquee';
 import BlackFridayBanner from './components/BlackFridayBanner';
 import BottomNavBar, { NavTabId } from './components/BottomNavBar';
-import InboxScreen, { InboxMessage } from './components/InboxScreen';
+import ContactOrderScreen from './components/ContactOrderScreen';
+import IntroSplash from './components/IntroSplash';
 import {
   useAdaptiveGlassTone,
   useGlassSpecularPointer,
@@ -23,6 +24,7 @@ import cupSpecialtyImg from './assets/images/dali_cup_specialty_coffee_179799997
 import cupFruitTeaImg from './assets/images/dali_cup_fruittea_vibrant_1797999974329.jpg';
 import cupKraftImg from './assets/images/dali_cup_kraft_artisan_1797999972900.jpg';
 import cupFestiveImg from './assets/images/dali_cup_festive_collection_1797999975603.jpg';
+import cupSilkscreenImg from './assets/images/dali_cup_silkscreen_1color_1798094851616.jpg';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -399,7 +401,7 @@ function formatVND(amount: number): string {
   return `${Math.round(amount).toLocaleString('vi-VN')} đ`;
 }
 
-const VALID_TABS: NavTabId[] = ['home', 'studio', 'quote', 'inbox'];
+const VALID_TABS: NavTabId[] = ['home', 'studio', 'quote', 'contact'];
 
 function getTabFromHash(): NavTabId {
   if (typeof window === 'undefined') return 'home';
@@ -407,101 +409,9 @@ function getTabFromHash(): NavTabId {
   return VALID_TABS.includes(raw) ? raw : 'home';
 }
 
-const INITIAL_INBOX_MESSAGES: InboxMessage[] = [
-  {
-    id: 'msg-bf30',
-    sender: 'Xưởng In DALI · Khuyến mãi',
-    role: 'Bộ phận Kinh doanh Quảng Ngãi',
-    subject: 'Deal Black Friday giảm 30% mã BF30DALI đã sẵn sàng áp dụng',
-    preview:
-      'Ưu đãi giảm trực tiếp 30% cho toàn bộ đơn in ly giấy 2 lớp 14oz, 2PE 16oz–22oz và ly Kraft từ 1.000 ly...',
-    time: '09:42',
-    category: 'promo',
-    unread: true,
-    actionLabel: 'Áp dụng -30% & Tính giá',
-    actionTarget: 'quote',
-    thread: [
-      {
-        id: 't-bf-1',
-        from: 'dali',
-        author: 'Bao Bì DALI',
-        time: 'Hôm nay · 09:42',
-        body: 'Chào bạn! Chương trình Black Friday & Sale Cuối Năm của xưởng Bao Bì DALI đã mở giữ chỗ máy in Offset 6 màu. Bạn được giảm thẳng 30% đơn giá in với mã BF30DALI và miễn phí dựng mockup 3D duyệt màu trước khi xuất kẽm.',
-      },
-    ],
-  },
-  {
-    id: 'msg-mockup-14oz',
-    sender: 'Thiết kế 3D DALI',
-    role: 'Phòng Chế bản & Tách màu',
-    subject: 'File duyệt mẫu 3D ly 14oz 2 lớp Sóng Đỏ (6 bản kẽm CMYK + 2 Spot)',
-    preview:
-      'Đã căn chỉnh lề tràn viền 360° và tách riêng 2 bản Pantone Đỏ 186C + Vàng 130C đạt 300 DPI...',
-    time: 'Hôm qua',
-    category: 'design',
-    unread: true,
-    actionLabel: 'Kiểm tra tách 6 bản kẽm',
-    actionTarget: 'studio',
-    thread: [
-      {
-        id: 't-des-1',
-        from: 'dali',
-        author: 'Kỹ thuật Chế bản DALI',
-        time: 'Hôm qua · 16:15',
-        body: 'Bộ phận thiết kế đã hoàn tất file bình bài ly giấy 2 lớp cách nhiệt 14oz (400 ml, Ø90 × 115 mm). Toàn bộ đường nét mảnh và logo đã được đẩy lên chuẩn 300 DPI không răng cưa. Bạn có thể mở mục Kỹ thuật để bật/tắt kiểm tra từng bản kẽm.',
-      },
-    ],
-  },
-  {
-    id: 'msg-schedule',
-    sender: 'Điều phối Máy In Offset',
-    role: 'Xưởng 26A Phạm Văn Đồng, Châu Ổ',
-    subject: 'Lịch giữ trục in cuối năm: hoàn thiện 5 – 7 ngày làm việc',
-    preview:
-      'Xưởng ưu tiên lịch giao sớm khu vực Bình Sơn, Quảng Ngãi và gửi chành xe toàn quốc cho đơn chốt trước 31/12...',
-    time: '21/12',
-    category: 'quote',
-    unread: true,
-    actionLabel: 'Lập đơn báo giá ngay',
-    actionTarget: 'quote',
-    thread: [
-      {
-        id: 't-sch-1',
-        from: 'dali',
-        author: 'Điều phối Xưởng DALI',
-        time: '21/12 · 14:20',
-        body: 'Giai đoạn cao điểm Noel & Tết Dương lịch xưởng chạy 2 ca máy Offset 6 màu liên tục. Đơn hàng từ 1.000 đến 5.000 ly hoàn thiện trong 5–7 ngày làm việc kể từ lúc duyệt mẫu thiết kế.',
-      },
-    ],
-  },
-  {
-    id: 'msg-guide',
-    sender: 'CSKH Bao Bì DALI',
-    role: 'Tư vấn khách hàng F&B',
-    subject: 'Hướng dẫn gửi file logo AI / PDF / PNG chuẩn in Offset',
-    preview:
-      'Quý quán chỉ cần gửi file logo gốc hoặc tải trực tiếp trong khung xem trước để đội thiết kế hỗ trợ miễn phí...',
-    time: '18/12',
-    category: 'design',
-    unread: false,
-    thread: [
-      {
-        id: 't-gui-1',
-        from: 'dali',
-        author: 'CSKH Bao Bì DALI',
-        time: '18/12 · 10:05',
-        body: 'Nếu quán chưa có file thiết kế dàn trải thân ly hình quạt, bạn chỉ cần gửi file logo AI, PDF hoặc PNG nền trong qua đây hoặc Fanpage DALI. Đội thiết kế tại Châu Ổ sẽ lên mẫu dàn trang miễn phí cho đơn đặt in.',
-      },
-    ],
-  },
-];
-
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [activeTab, setActiveTab] = useState<NavTabId>(() => getTabFromHash());
-  const [inboxMessages, setInboxMessages] = useState<InboxMessage[]>(
-    INITIAL_INBOX_MESSAGES
-  );
 
   // Hero showcase & custom brand preview state
   const [heroShowcaseId, setHeroShowcaseId] =
@@ -736,51 +646,6 @@ export default function App() {
     switchTab('quote');
   };
 
-  const handleMarkMessageRead = (id: string) => {
-    setInboxMessages((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, unread: false } : m))
-    );
-  };
-
-  const handleToggleMessageUnread = (id: string) => {
-    setInboxMessages((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, unread: !m.unread } : m))
-    );
-  };
-
-  const handleMarkAllRead = () => {
-    setInboxMessages((prev) => prev.map((m) => ({ ...m, unread: false })));
-  };
-
-  const handleSendInboxReply = (messageId: string, body: string) => {
-    const now = new Date();
-    const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
-      now.getMinutes()
-    ).padStart(2, '0')}`;
-    setInboxMessages((prev) =>
-      prev.map((m) =>
-        m.id === messageId
-          ? {
-              ...m,
-              unread: false,
-              time: timeLabel,
-              preview: `Bạn: ${body}`,
-              thread: [
-                ...m.thread,
-                {
-                  id: `reply-${Date.now()}`,
-                  from: 'me',
-                  author: shopName.trim() || brandTitle.trim() || 'Bạn',
-                  time: `Vừa xong · ${timeLabel}`,
-                  body,
-                },
-              ],
-            }
-          : m
-      )
-    );
-  };
-
   const handleStockChange = (stockId: PaperStockId) => {
     setPaperStock(stockId);
     if (stockId === 'kraft') setOrderPreviewPhoto(cupKraftImg);
@@ -877,34 +742,6 @@ export default function App() {
       totalCups,
       shop: shopName.trim() || 'Quý khách hàng',
     });
-    const now = new Date();
-    const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
-      now.getMinutes()
-    ).padStart(2, '0')}`;
-    setInboxMessages((prev) => [
-      {
-        id: `msg-quote-${Date.now()}`,
-        sender: 'Xác nhận Báo Giá DALI',
-        role: `Mã yêu cầu #${code}`,
-        subject: `Đã tiếp nhận đơn ${totalCups.toLocaleString('vi-VN')} ly (${formatVND(total)})`,
-        preview: `Cảm ơn ${shopName.trim() || 'Quý khách hàng'}! Đội thiết kế DALI đang dựng mockup 3D duyệt mẫu...`,
-        time: timeLabel,
-        category: 'quote',
-        unread: true,
-        actionLabel: 'Xem lại cấu hình báo giá',
-        actionTarget: 'quote',
-        thread: [
-          {
-            id: `t-q-${Date.now()}`,
-            from: 'dali',
-            author: 'Xưởng Bao Bì DALI',
-            time: `Vừa xong · ${timeLabel}`,
-            body: `Đã ghi nhận yêu cầu #${code} cho ${shopName.trim() || 'Quý khách hàng'} với tổng ${totalCups.toLocaleString('vi-VN')} ly, tạm tính ${formatVND(total)}${saved > 0 ? ` (tiết kiệm ${formatVND(saved)} với mã ${PROMO_CODE})` : ''}. Bạn có thể nhắn yêu cầu chỉnh sửa logo ngay tại đây.`,
-          },
-        ],
-      },
-      ...prev,
-    ]);
     setQuoteBag([]);
   };
 
@@ -914,10 +751,10 @@ export default function App() {
     0
   );
   const bagTotalCups = quoteBag.reduce((sum, item) => sum + item.qty, 0);
-  const inboxUnreadCount = inboxMessages.filter((m) => m.unread).length;
 
   return (
     <>
+      <IntroSplash logoSrc={DALI_LOGO_SRC} />
       <div className="grain-overlay" aria-hidden="true" />
 
       {/* Slim Dismissible Black Friday 30% Promotional Top Bar */}
@@ -981,53 +818,6 @@ export default function App() {
             <span>DALI</span>
           </a>
 
-          <nav className="header-nav" aria-label="Điều hướng đầu trang">
-            <a
-              href="#home"
-              className={`nav-link${activeTab === 'home' ? ' is-active' : ''}`}
-              aria-current={activeTab === 'home' ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                switchTab('home');
-              }}
-            >
-              Trang chủ
-            </a>
-            <a
-              href="#studio"
-              className={`nav-link${activeTab === 'studio' ? ' is-active' : ''}`}
-              aria-current={activeTab === 'studio' ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                switchTab('studio');
-              }}
-            >
-              Kỹ thuật
-            </a>
-            <a
-              href="#quote"
-              className={`nav-link${activeTab === 'quote' ? ' is-active' : ''}`}
-              aria-current={activeTab === 'quote' ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                switchTab('quote');
-              }}
-            >
-              Báo giá
-            </a>
-            <a
-              href="#inbox"
-              className={`nav-link${activeTab === 'inbox' ? ' is-active' : ''}`}
-              aria-current={activeTab === 'inbox' ? 'page' : undefined}
-              onClick={(e) => {
-                e.preventDefault();
-                switchTab('inbox');
-              }}
-            >
-              Inbox{inboxUnreadCount > 0 ? ` (${inboxUnreadCount})` : ''}
-            </a>
-          </nav>
-
           <div className="header-action">
             <button
               type="button"
@@ -1066,7 +856,7 @@ export default function App() {
                 <span aria-hidden="true">·</span>
                 <span>Đựng vị ngon - Giữ chất riêng</span>
                 <span aria-hidden="true">·</span>
-                <span>Châu Ổ, Bình Sơn, Quảng Ngãi</span>
+                <span>Ngũ Hành Sơn, Tp. Đà Nẵng</span>
               </div>
 
               <h1 className="hero-title">
@@ -1257,17 +1047,16 @@ export default function App() {
             >
               <div className="comparison-layer">
                 <img
-                  src={cupFestiveImg}
-                  alt="Mô phỏng giới hạn in lụa đơn sắc truyền thống"
-                  className="comparison-photo comparison-photo-silkscreen"
+                  src={cupSilkscreenImg}
+                  alt="Ly giấy trắng in lụa 1–2 màu thực tế: chỉ in logo đơn sắc gọn ở giữa thân ly, chừa trống nền trắng xung quanh"
+                  className="comparison-photo"
                   referrerPolicy="no-referrer"
                 />
-                <div className="comparison-silk-grid" aria-hidden="true" />
                 <span
                   className="comparison-tag comparison-tag-right liquid-glass"
                   data-glass-tone="light"
                 >
-                  In Lụa 1–2 Màu · Đơn sắc giới hạn
+                  In Lụa 1–2 Màu · Logo đơn sắc trên nền ly trắng
                 </span>
               </div>
 
@@ -1282,7 +1071,7 @@ export default function App() {
               >
                 <img
                   src={cupFestiveImg}
-                  alt="Bộ 5 mẫu ly giấy in Offset 6 màu DALI rực rỡ sắc nét"
+                  alt="Bộ 5 mẫu ly giấy in Offset 6 màu DALI phủ màu tràn viền 360 độ sắc nét"
                   className="comparison-photo"
                   referrerPolicy="no-referrer"
                 />
@@ -1290,7 +1079,7 @@ export default function App() {
                   className="comparison-tag comparison-tag-left liquid-glass"
                   data-glass-tone="dark"
                 >
-                  Offset 6 Màu DALI · 300 DPI tràn viền
+                  Offset 6 Màu DALI · Phủ kín tràn viền 360°
                 </span>
               </div>
 
@@ -1349,10 +1138,11 @@ export default function App() {
                 Màu chuyển mượt, họa tiết tinh xảo phủ kín 360°.
               </h2>
               <p className="section-sub">
-                Kéo thanh trượt để cảm nhận sự khác biệt giữa công nghệ In
-                Offset 6 màu DALI (CMYK + 2 màu Pantone/Nhũ kim) so với in lụa
-                đơn sắc truyền thống: độ bão hòa sâu, chuyển sắc không bệt và
-                không giới hạn vùng in.
+                In lụa 1–2 màu in trực tiếp lên ly trắng đã thành hình nên chỉ
+                đóng logo đơn sắc cố định ở giữa thân, chừa lề trắng quanh miệng
+                và đáy ly. Ngược lại, In Offset 6 màu DALI in trên giấy phẳng
+                bằng 6 bản kẽm trước khi cuốn ly — cho phép phủ màu nền kín 360°
+                tràn viền, chuyển sắc mượt và sắc nét 300 DPI.
               </p>
 
               <div
@@ -1742,8 +1532,7 @@ export default function App() {
 
             <div className="contact-address">
               <strong>Địa chỉ xưởng &amp; giao dịch</strong>
-              Số 26A Phạm Văn Đồng, Thị trấn Châu Ổ, Huyện Bình Sơn, Tỉnh Quảng
-              Ngãi
+              125 Mai Đăng Chơn, phường Ngũ Hành Sơn, Tp. Đà Nẵng
             </div>
 
             <div>
@@ -1761,22 +1550,16 @@ export default function App() {
           </div>
         )}
 
-        {activeTab === 'inbox' && (
+        {activeTab === 'contact' && (
           <div className="tab-screen-offset">
-            <InboxScreen
-              messages={inboxMessages}
-              promoCode={PROMO_CODE}
+            <ContactOrderScreen
+              daliLogoSrc={DALI_LOGO_SRC}
               daliFacebookUrl={DALI_FACEBOOK_URL}
-              onSelectMessage={handleMarkMessageRead}
-              onToggleUnread={handleToggleMessageUnread}
-              onMarkAllRead={handleMarkAllRead}
-              onSendReply={handleSendInboxReply}
-              onTriggerAction={(target) => {
-                if (target === 'quote') {
-                  setPromoDealActive(true);
-                }
-                switchTab(target);
-              }}
+              promoCode={PROMO_CODE}
+              defaultSize={cupSize}
+              defaultQty={qtyTier}
+              promoDealActive={promoDealActive}
+              onGoToQuote={() => switchTab('quote')}
             />
           </div>
         )}
@@ -1799,7 +1582,7 @@ export default function App() {
           </div>
 
           <div className="footer-right">
-            <span>© 2026 Bao Bì DALI Quảng Ngãi</span>
+            <span>© 2026 Bao Bì DALI Đà Nẵng</span>
             <button
               type="button"
               className="theme-switch-btn"
@@ -1981,7 +1764,7 @@ export default function App() {
                 <input
                   type="text"
                   className="drawer-input"
-                  placeholder="Địa chỉ giao hàng (Quảng Ngãi / Toàn quốc)"
+                  placeholder="Địa chỉ giao hàng (Đà Nẵng / Toàn quốc)"
                   value={deliveryNote}
                   onChange={(e) => setDeliveryNote(e.target.value)}
                 />
@@ -2006,8 +1789,8 @@ export default function App() {
             </span>
           </div>
           <p className="drawer-shipping-note">
-            Miễn phí tư vấn tách màu 6 trục &amp; giao hàng khu vực Bình Sơn,
-            Quảng Ngãi.
+            Miễn phí tư vấn tách màu 6 trục &amp; giao hàng khu vực Ngũ Hành
+            Sơn, Tp. Đà Nẵng.
           </p>
           <button
             type="submit"
@@ -2023,7 +1806,6 @@ export default function App() {
       <BottomNavBar
         activeTab={activeTab}
         theme={theme}
-        inboxUnreadCount={inboxUnreadCount}
         onSelectTab={switchTab}
       />
     </>

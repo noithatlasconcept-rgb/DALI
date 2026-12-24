@@ -306,7 +306,7 @@ export default function PaperCup3DCanvas({
 
       ctx.fillStyle = pal.textSub;
       ctx.font = '500 16px "Plus Jakarta Sans", sans-serif';
-      ctx.fillText('26A Phạm Văn Đồng, Châu Ổ, Bình Sơn', bx, texH * 0.6);
+      ctx.fillText('125 Mai Đăng Chơn, Ngũ Hành Sơn, Đà Nẵng', bx, texH * 0.6);
       ctx.restore();
     };
     drawBackInfo(0);
