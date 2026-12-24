@@ -10,6 +10,12 @@ import CupShowcaseMarquee, {
   CupGallerySample,
 } from './components/CupShowcaseMarquee';
 import BlackFridayBanner from './components/BlackFridayBanner';
+import BottomNavBar, { NavTabId } from './components/BottomNavBar';
+import InboxScreen, { InboxMessage } from './components/InboxScreen';
+import {
+  useAdaptiveGlassTone,
+  useGlassSpecularPointer,
+} from './hooks/useAdaptiveGlass';
 
 import heroCupCrimsonImg from './assets/images/dali_hero_cup_crimson_1797999970749.jpg';
 import cupMatchaImg from './assets/images/dali_cup_matcha_botanical_1797999971753.jpg';
@@ -393,8 +399,109 @@ function formatVND(amount: number): string {
   return `${Math.round(amount).toLocaleString('vi-VN')} đ`;
 }
 
+const VALID_TABS: NavTabId[] = ['home', 'studio', 'quote', 'inbox'];
+
+function getTabFromHash(): NavTabId {
+  if (typeof window === 'undefined') return 'home';
+  const raw = window.location.hash.replace(/^#/, '') as NavTabId;
+  return VALID_TABS.includes(raw) ? raw : 'home';
+}
+
+const INITIAL_INBOX_MESSAGES: InboxMessage[] = [
+  {
+    id: 'msg-bf30',
+    sender: 'Xưởng In DALI · Khuyến mãi',
+    role: 'Bộ phận Kinh doanh Quảng Ngãi',
+    subject: 'Deal Black Friday giảm 30% mã BF30DALI đã sẵn sàng áp dụng',
+    preview:
+      'Ưu đãi giảm trực tiếp 30% cho toàn bộ đơn in ly giấy 2 lớp 14oz, 2PE 16oz–22oz và ly Kraft từ 1.000 ly...',
+    time: '09:42',
+    category: 'promo',
+    unread: true,
+    actionLabel: 'Áp dụng -30% & Tính giá',
+    actionTarget: 'quote',
+    thread: [
+      {
+        id: 't-bf-1',
+        from: 'dali',
+        author: 'Bao Bì DALI',
+        time: 'Hôm nay · 09:42',
+        body: 'Chào bạn! Chương trình Black Friday & Sale Cuối Năm của xưởng Bao Bì DALI đã mở giữ chỗ máy in Offset 6 màu. Bạn được giảm thẳng 30% đơn giá in với mã BF30DALI và miễn phí dựng mockup 3D duyệt màu trước khi xuất kẽm.',
+      },
+    ],
+  },
+  {
+    id: 'msg-mockup-14oz',
+    sender: 'Thiết kế 3D DALI',
+    role: 'Phòng Chế bản & Tách màu',
+    subject: 'File duyệt mẫu 3D ly 14oz 2 lớp Sóng Đỏ (6 bản kẽm CMYK + 2 Spot)',
+    preview:
+      'Đã căn chỉnh lề tràn viền 360° và tách riêng 2 bản Pantone Đỏ 186C + Vàng 130C đạt 300 DPI...',
+    time: 'Hôm qua',
+    category: 'design',
+    unread: true,
+    actionLabel: 'Kiểm tra tách 6 bản kẽm',
+    actionTarget: 'studio',
+    thread: [
+      {
+        id: 't-des-1',
+        from: 'dali',
+        author: 'Kỹ thuật Chế bản DALI',
+        time: 'Hôm qua · 16:15',
+        body: 'Bộ phận thiết kế đã hoàn tất file bình bài ly giấy 2 lớp cách nhiệt 14oz (400 ml, Ø90 × 115 mm). Toàn bộ đường nét mảnh và logo đã được đẩy lên chuẩn 300 DPI không răng cưa. Bạn có thể mở mục Kỹ thuật để bật/tắt kiểm tra từng bản kẽm.',
+      },
+    ],
+  },
+  {
+    id: 'msg-schedule',
+    sender: 'Điều phối Máy In Offset',
+    role: 'Xưởng 26A Phạm Văn Đồng, Châu Ổ',
+    subject: 'Lịch giữ trục in cuối năm: hoàn thiện 5 – 7 ngày làm việc',
+    preview:
+      'Xưởng ưu tiên lịch giao sớm khu vực Bình Sơn, Quảng Ngãi và gửi chành xe toàn quốc cho đơn chốt trước 31/12...',
+    time: '21/12',
+    category: 'quote',
+    unread: true,
+    actionLabel: 'Lập đơn báo giá ngay',
+    actionTarget: 'quote',
+    thread: [
+      {
+        id: 't-sch-1',
+        from: 'dali',
+        author: 'Điều phối Xưởng DALI',
+        time: '21/12 · 14:20',
+        body: 'Giai đoạn cao điểm Noel & Tết Dương lịch xưởng chạy 2 ca máy Offset 6 màu liên tục. Đơn hàng từ 1.000 đến 5.000 ly hoàn thiện trong 5–7 ngày làm việc kể từ lúc duyệt mẫu thiết kế.',
+      },
+    ],
+  },
+  {
+    id: 'msg-guide',
+    sender: 'CSKH Bao Bì DALI',
+    role: 'Tư vấn khách hàng F&B',
+    subject: 'Hướng dẫn gửi file logo AI / PDF / PNG chuẩn in Offset',
+    preview:
+      'Quý quán chỉ cần gửi file logo gốc hoặc tải trực tiếp trong khung xem trước để đội thiết kế hỗ trợ miễn phí...',
+    time: '18/12',
+    category: 'design',
+    unread: false,
+    thread: [
+      {
+        id: 't-gui-1',
+        from: 'dali',
+        author: 'CSKH Bao Bì DALI',
+        time: '18/12 · 10:05',
+        body: 'Nếu quán chưa có file thiết kế dàn trải thân ly hình quạt, bạn chỉ cần gửi file logo AI, PDF hoặc PNG nền trong qua đây hoặc Fanpage DALI. Đội thiết kế tại Châu Ổ sẽ lên mẫu dàn trang miễn phí cho đơn đặt in.',
+      },
+    ],
+  },
+];
+
 export default function App() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [activeTab, setActiveTab] = useState<NavTabId>(() => getTabFromHash());
+  const [inboxMessages, setInboxMessages] = useState<InboxMessage[]>(
+    INITIAL_INBOX_MESSAGES
+  );
 
   // Hero showcase & custom brand preview state
   const [heroShowcaseId, setHeroShowcaseId] =
@@ -441,21 +548,34 @@ export default function App() {
   const specsCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const heroStageRef = useRef<HTMLDivElement | null>(null);
   const tiltWrapRef = useRef<HTMLDivElement | null>(null);
-  const bentoGridRef = useRef<HTMLDivElement | null>(null);
+  const headerGlassRef = useRef<HTMLDivElement | null>(null);
+  const lenisRef = useRef<InstanceType<typeof Lenis> | null>(null);
   const isDraggingCompRef = useRef<boolean>(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const headerGlassTone = useAdaptiveGlassTone(
+    headerGlassRef,
+    theme,
+    activeTab
+  );
+  useGlassSpecularPointer(headerGlassRef);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
 
   useEffect(() => {
+    const onHashChange = () => {
+      setActiveTab(getTabFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
     const prefersReduced = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     ).matches;
-
-    const cleanupHeroGl = initHeroCanvas(heroCanvasRef.current);
-    const cleanupSpecsGl = initSpecsCanvas(specsCanvasRef.current);
 
     let lenis: InstanceType<typeof Lenis> | null = null;
     let lenisTicker: ((time: number) => void) | null = null;
@@ -465,6 +585,7 @@ export default function App() {
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         smoothWheel: true,
       });
+      lenisRef.current = lenis;
       lenis.on('scroll', ScrollTrigger.update);
       lenisTicker = (time: number) => {
         lenis?.raf(time * 1000);
@@ -473,7 +594,22 @@ export default function App() {
       gsap.ticker.lagSmoothing(0);
     }
 
-    // Subtle 3D tilt on hero studio photography card
+    return () => {
+      if (lenisTicker) gsap.ticker.remove(lenisTicker);
+      lenis?.destroy();
+      lenisRef.current = null;
+    };
+  }, []);
+
+  // Re-initialize Hero WebGL backdrop & 3D card tilt only while on Home tab
+  useEffect(() => {
+    if (activeTab !== 'home') return;
+    const prefersReduced = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const cleanupHeroGl = initHeroCanvas(heroCanvasRef.current);
+
     let targetRotX = 0;
     let targetRotY = 0;
     let curRotX = 0;
@@ -507,37 +643,27 @@ export default function App() {
       gsap.ticker.add(tiltTicker);
     }
 
-    const gsapCtx = gsap.context(() => {
-      if (prefersReduced) return;
-      if (bentoGridRef.current) {
-        gsap.from('.reveal-tile', {
-          y: 22,
-          scale: 0.98,
-          opacity: 0,
-          duration: 0.55,
-          stagger: 0.08,
-          ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: {
-            trigger: bentoGridRef.current,
-            start: 'top 84%',
-            once: true,
-          },
-        });
-      }
-    });
-
     return () => {
       cleanupHeroGl();
-      cleanupSpecsGl();
-      gsapCtx.revert();
       if (tiltTicker) gsap.ticker.remove(tiltTicker);
-      if (lenisTicker) gsap.ticker.remove(lenisTicker);
-      lenis?.destroy();
       heroStage?.removeEventListener('pointermove', onHeroMove);
       heroStage?.removeEventListener('pointerleave', onHeroLeave);
     };
-  }, []);
+  }, [activeTab]);
+
+  // Re-initialize Specs WebGL backdrop only while on Studio tab
+  useEffect(() => {
+    if (activeTab !== 'studio') return;
+    const cleanupSpecsGl = initSpecsCanvas(specsCanvasRef.current);
+    return () => {
+      cleanupSpecsGl();
+    };
+  }, [activeTab]);
+
+  // Resize Lenis height whenever active screen swaps
+  useEffect(() => {
+    lenisRef.current?.resize();
+  }, [activeTab]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -578,9 +704,19 @@ export default function App() {
   const currentSubtotal = finalUnitPrice * qtyTier;
   const currentSavings = originalSubtotal - currentSubtotal;
 
+  // Instant screen switch without any push animation
+  const switchTab = (tab: NavTabId) => {
+    setActiveTab(tab);
+    if (window.location.hash !== `#${tab}`) {
+      window.history.replaceState(null, '', `#${tab}`);
+    }
+    lenisRef.current?.scrollTo(0, { immediate: true });
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+  };
+
   const activateDealAndScroll = () => {
     setPromoDealActive(true);
-    document.getElementById('order')?.scrollIntoView({ behavior: 'smooth' });
+    switchTab('quote');
   };
 
   const handleHeroPick = (item: (typeof HERO_SHOWCASE_ITEMS)[number]) => {
@@ -597,6 +733,52 @@ export default function App() {
     setInkSystem(sample.presetInk);
     setLidType(sample.presetLid);
     setOrderPreviewPhoto(sample.src);
+    switchTab('quote');
+  };
+
+  const handleMarkMessageRead = (id: string) => {
+    setInboxMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, unread: false } : m))
+    );
+  };
+
+  const handleToggleMessageUnread = (id: string) => {
+    setInboxMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, unread: !m.unread } : m))
+    );
+  };
+
+  const handleMarkAllRead = () => {
+    setInboxMessages((prev) => prev.map((m) => ({ ...m, unread: false })));
+  };
+
+  const handleSendInboxReply = (messageId: string, body: string) => {
+    const now = new Date();
+    const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
+      now.getMinutes()
+    ).padStart(2, '0')}`;
+    setInboxMessages((prev) =>
+      prev.map((m) =>
+        m.id === messageId
+          ? {
+              ...m,
+              unread: false,
+              time: timeLabel,
+              preview: `Bạn: ${body}`,
+              thread: [
+                ...m.thread,
+                {
+                  id: `reply-${Date.now()}`,
+                  from: 'me',
+                  author: shopName.trim() || brandTitle.trim() || 'Bạn',
+                  time: `Vừa xong · ${timeLabel}`,
+                  body,
+                },
+              ],
+            }
+          : m
+      )
+    );
   };
 
   const handleStockChange = (stockId: PaperStockId) => {
@@ -695,6 +877,34 @@ export default function App() {
       totalCups,
       shop: shopName.trim() || 'Quý khách hàng',
     });
+    const now = new Date();
+    const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(
+      now.getMinutes()
+    ).padStart(2, '0')}`;
+    setInboxMessages((prev) => [
+      {
+        id: `msg-quote-${Date.now()}`,
+        sender: 'Xác nhận Báo Giá DALI',
+        role: `Mã yêu cầu #${code}`,
+        subject: `Đã tiếp nhận đơn ${totalCups.toLocaleString('vi-VN')} ly (${formatVND(total)})`,
+        preview: `Cảm ơn ${shopName.trim() || 'Quý khách hàng'}! Đội thiết kế DALI đang dựng mockup 3D duyệt mẫu...`,
+        time: timeLabel,
+        category: 'quote',
+        unread: true,
+        actionLabel: 'Xem lại cấu hình báo giá',
+        actionTarget: 'quote',
+        thread: [
+          {
+            id: `t-q-${Date.now()}`,
+            from: 'dali',
+            author: 'Xưởng Bao Bì DALI',
+            time: `Vừa xong · ${timeLabel}`,
+            body: `Đã ghi nhận yêu cầu #${code} cho ${shopName.trim() || 'Quý khách hàng'} với tổng ${totalCups.toLocaleString('vi-VN')} ly, tạm tính ${formatVND(total)}${saved > 0 ? ` (tiết kiệm ${formatVND(saved)} với mã ${PROMO_CODE})` : ''}. Bạn có thể nhắn yêu cầu chỉnh sửa logo ngay tại đây.`,
+          },
+        ],
+      },
+      ...prev,
+    ]);
     setQuoteBag([]);
   };
 
@@ -704,6 +914,7 @@ export default function App() {
     0
   );
   const bagTotalCups = quoteBag.reduce((sum, item) => sum + item.qty, 0);
+  const inboxUnreadCount = inboxMessages.filter((m) => m.unread).length;
 
   return (
     <>
@@ -741,13 +952,25 @@ export default function App() {
         </div>
       )}
 
-      {/* Strict 3-Zone Top Bar */}
+      {/* Strict 3-Zone Floating Liquid Glass Top Toolbar */}
       <header
         className={`site-header${promoBannerVisible ? ' has-promo' : ''}`}
         id="site-header"
       >
-        <div className="container header-inner">
-          <a href="#hero" className="brand-lockup" aria-label="DALI Trang chủ">
+        <div
+          ref={headerGlassRef}
+          className="header-glass-bar liquid-glass"
+          data-glass-tone={headerGlassTone}
+        >
+          <a
+            href="#home"
+            className="brand-lockup"
+            aria-label="DALI Trang chủ"
+            onClick={(e) => {
+              e.preventDefault();
+              switchTab('home');
+            }}
+          >
             <span className="brand-logo-circle">
               <img
                 src={DALI_LOGO_SRC}
@@ -758,18 +981,50 @@ export default function App() {
             <span>DALI</span>
           </a>
 
-          <nav className="header-nav" aria-label="Điều hướng chính">
-            <a href="#gallery" className="nav-link">
-              Mẫu ly đẹp
+          <nav className="header-nav" aria-label="Điều hướng đầu trang">
+            <a
+              href="#home"
+              className={`nav-link${activeTab === 'home' ? ' is-active' : ''}`}
+              aria-current={activeTab === 'home' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                switchTab('home');
+              }}
+            >
+              Trang chủ
             </a>
-            <a href="#compare" className="nav-link">
-              So sánh in
+            <a
+              href="#studio"
+              className={`nav-link${activeTab === 'studio' ? ' is-active' : ''}`}
+              aria-current={activeTab === 'studio' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                switchTab('studio');
+              }}
+            >
+              Kỹ thuật
             </a>
-            <a href="#engineering" className="nav-link">
-              Kỹ thuật 6 màu
-            </a>
-            <a href="#order" className="nav-link">
+            <a
+              href="#quote"
+              className={`nav-link${activeTab === 'quote' ? ' is-active' : ''}`}
+              aria-current={activeTab === 'quote' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                switchTab('quote');
+              }}
+            >
               Báo giá
+            </a>
+            <a
+              href="#inbox"
+              className={`nav-link${activeTab === 'inbox' ? ' is-active' : ''}`}
+              aria-current={activeTab === 'inbox' ? 'page' : undefined}
+              onClick={(e) => {
+                e.preventDefault();
+                switchTab('inbox');
+              }}
+            >
+              Inbox{inboxUnreadCount > 0 ? ` (${inboxUnreadCount})` : ''}
             </a>
           </nav>
 
@@ -789,7 +1044,12 @@ export default function App() {
         </div>
       </header>
 
-      <main>
+      <main
+        className={`app-screen${promoBannerVisible ? ' has-promo' : ''}`}
+        data-active-tab={activeTab}
+      >
+        {activeTab === 'home' && (
+          <>
         {/* SECTION 1: Hero + Photorealistic Commercial Studio Showcase */}
         <section id="hero" className="hero">
           <canvas
@@ -867,7 +1127,10 @@ export default function App() {
                 />
                 <div className="hero-photo-scrim" aria-hidden="true" />
 
-                <div className="hero-brand-overlay">
+                <div
+                  className="hero-brand-overlay liquid-glass"
+                  data-glass-tone="light"
+                >
                   <span className="hero-overlay-logo">
                     <img
                       src={customLogoSrc}
@@ -976,7 +1239,11 @@ export default function App() {
           rowTwo={GALLERY_ROW_TWO}
           onApplyPreset={handleApplyGalleryPreset}
         />
+          </>
+        )}
 
+        {activeTab === 'studio' && (
+          <div className="tab-screen-offset">
         {/* SECTION 3: Photorealistic Offset 6-Color vs Silk-Screen Comparison */}
         <section id="compare" className="compare-section">
           <div className="container compare-grid">
@@ -996,7 +1263,10 @@ export default function App() {
                   referrerPolicy="no-referrer"
                 />
                 <div className="comparison-silk-grid" aria-hidden="true" />
-                <span className="comparison-tag comparison-tag-right">
+                <span
+                  className="comparison-tag comparison-tag-right liquid-glass"
+                  data-glass-tone="light"
+                >
                   In Lụa 1–2 Màu · Đơn sắc giới hạn
                 </span>
               </div>
@@ -1016,7 +1286,10 @@ export default function App() {
                   className="comparison-photo"
                   referrerPolicy="no-referrer"
                 />
-                <span className="comparison-tag comparison-tag-left">
+                <span
+                  className="comparison-tag comparison-tag-left liquid-glass"
+                  data-glass-tone="dark"
+                >
                   Offset 6 Màu DALI · 300 DPI tràn viền
                 </span>
               </div>
@@ -1043,7 +1316,11 @@ export default function App() {
                 }}
               >
                 <div className="handle-line" />
-                <div className="handle-knob" aria-hidden="true">
+                <div
+                  className="handle-knob liquid-glass"
+                  data-glass-tone="dark"
+                  aria-hidden="true"
+                >
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
                     <path
                       d="M8 7L3 12L8 17"
@@ -1129,12 +1406,12 @@ export default function App() {
               </h2>
             </div>
 
-            <div className="bento-grid" ref={bentoGridRef}>
-              <article className="bento-tile bento-tall reveal-tile">
+            <div className="bento-grid">
+              <article className="bento-tile bento-tall">
                 <OffsetPlateInspector />
               </article>
 
-              <article className="bento-tile bento-top reveal-tile">
+              <article className="bento-tile bento-top">
                 <div>
                   <h3 className="bento-title">Bảng Size Ly Giấy Chuẩn F&amp;B</h3>
                   <p className="bento-sub">
@@ -1209,7 +1486,7 @@ export default function App() {
                 </div>
               </article>
 
-              <article className="bento-tile bento-bottom reveal-tile">
+              <article className="bento-tile bento-bottom">
                 <canvas
                   ref={specsCanvasRef}
                   id="specs-gl-canvas"
@@ -1229,7 +1506,11 @@ export default function App() {
             </div>
           </div>
         </section>
+          </div>
+        )}
 
+        {activeTab === 'quote' && (
+          <div className="tab-screen-offset">
         {/* SECTION 5: Automatic 6-Color Offset Quote Configurator */}
         <section id="order" className="order-section">
           <div className="container order-grid">
@@ -1244,12 +1525,18 @@ export default function App() {
                 />
               </div>
 
-              <div className="order-preview-head">
+              <div
+                className="order-preview-head liquid-glass"
+                data-glass-tone={theme}
+              >
                 <span>Mẫu thực tế theo cấu hình chọn</span>
                 <span className="tabular-nums">{selectedSizeObj.dims}</span>
               </div>
 
-              <div className="order-preview-caption">
+              <div
+                className="order-preview-caption liquid-glass"
+                data-glass-tone={theme}
+              >
                 <span>
                   {selectedSizeObj.oz} ({selectedSizeObj.ml}) ·{' '}
                   {selectedStockObj.label}
@@ -1471,6 +1758,28 @@ export default function App() {
             </div>
           </div>
         </section>
+          </div>
+        )}
+
+        {activeTab === 'inbox' && (
+          <div className="tab-screen-offset">
+            <InboxScreen
+              messages={inboxMessages}
+              promoCode={PROMO_CODE}
+              daliFacebookUrl={DALI_FACEBOOK_URL}
+              onSelectMessage={handleMarkMessageRead}
+              onToggleUnread={handleToggleMessageUnread}
+              onMarkAllRead={handleMarkAllRead}
+              onSendReply={handleSendInboxReply}
+              onTriggerAction={(target) => {
+                if (target === 'quote') {
+                  setPromoDealActive(true);
+                }
+                switchTab(target);
+              }}
+            />
+          </div>
+        )}
       </main>
 
       <footer className="site-footer">
@@ -1596,9 +1905,13 @@ export default function App() {
             <div className="drawer-empty">
               <p>Chưa có mẫu ly nào trong đơn báo giá.</p>
               <a
-                href="#order"
+                href="#quote"
                 className="btn btn-primary btn-sm"
-                onClick={() => setDrawerOpen(false)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setDrawerOpen(false);
+                  switchTab('quote');
+                }}
               >
                 Chọn quy cách ly giấy
               </a>
@@ -1705,6 +2018,14 @@ export default function App() {
           </button>
         </div>
       </aside>
+
+      {/* Fixed Floating Liquid Glass Bottom Tab Bar */}
+      <BottomNavBar
+        activeTab={activeTab}
+        theme={theme}
+        inboxUnreadCount={inboxUnreadCount}
+        onSelectTab={switchTab}
+      />
     </>
   );
 }

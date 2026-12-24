@@ -61,7 +61,7 @@ export default function BlackFridayBanner({
       aria-label="Chương trình khuyến mãi Black Friday cuối năm giảm 30%"
     >
       <div className="container">
-        <div className="bf-banner">
+        <div className="bf-banner" data-glass-dark-surface="true">
           <div className="bf-glow" aria-hidden="true" />
 
           <div className="bf-content">
@@ -154,7 +154,10 @@ export default function BlackFridayBanner({
               className="bf-photo"
               referrerPolicy="no-referrer"
             />
-            <div className="bf-visual-caption">
+            <div
+              className="bf-visual-caption liquid-glass"
+              data-glass-tone="dark"
+            >
               <span>Phiên bản Black Friday · Đen Mờ &amp; Nhũ Vàng 871C</span>
               <span className="tabular-nums">-30% OFF</span>
             </div>

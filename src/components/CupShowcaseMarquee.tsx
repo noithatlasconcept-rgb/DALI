@@ -36,10 +36,8 @@ export default function CupShowcaseMarquee({
   const trackTwo = [...rowTwo, ...rowTwo];
 
   const handleSelectAndScroll = (sample: CupGallerySample) => {
-    onApplyPreset(sample);
     setSelectedSample(null);
-    const orderEl = document.getElementById('order');
-    orderEl?.scrollIntoView({ behavior: 'smooth' });
+    onApplyPreset(sample);
   };
 
   return (
