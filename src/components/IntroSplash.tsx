@@ -12,8 +12,8 @@ export default function IntroSplash({ logoSrc }: IntroSplashProps) {
       '(prefers-reduced-motion: reduce)'
     ).matches;
 
-    const exitDelay = reducedMotion ? 450 : 1650;
-    const doneDelay = reducedMotion ? 750 : 2200;
+    const exitDelay = reducedMotion ? 900 : 6450;
+    const doneDelay = reducedMotion ? 1300 : 7000;
 
     const exitTimer = window.setTimeout(() => {
       setPhase('exiting');
@@ -26,7 +26,7 @@ export default function IntroSplash({ logoSrc }: IntroSplashProps) {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         setPhase('exiting');
-        window.setTimeout(() => setPhase('done'), 420);
+        window.setTimeout(() => setPhase('done'), 450);
       }
     };
 
@@ -44,7 +44,7 @@ export default function IntroSplash({ logoSrc }: IntroSplashProps) {
   const handleDismiss = () => {
     if (phase === 'exiting') return;
     setPhase('exiting');
-    window.setTimeout(() => setPhase('done'), 420);
+    window.setTimeout(() => setPhase('done'), 450);
   };
 
   return (
@@ -99,6 +99,8 @@ export default function IntroSplash({ logoSrc }: IntroSplashProps) {
         <div className="intro-progress-bar" aria-hidden="true">
           <span className="intro-progress-fill" />
         </div>
+
+        <span className="intro-skip-hint">Chạm để vào trang ngay</span>
       </div>
     </div>
   );

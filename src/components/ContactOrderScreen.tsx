@@ -11,8 +11,8 @@ interface ContactOrderScreenProps {
   onGoToQuote: () => void;
 }
 
-const HOTLINE_DISPLAY = '0905 836 514';
-const HOTLINE_TEL = '0905836514';
+const HOTLINE_DISPLAY = '0916 03 7676';
+const HOTLINE_TEL = '0916037676';
 
 interface SubmittedOrder {
   code: string;

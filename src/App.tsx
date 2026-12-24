@@ -823,12 +823,31 @@ export default function App() {
               type="button"
               className="bag-cta-btn"
               id="bag-trigger"
-              aria-label={`Mở đơn báo giá có ${quoteBag.length} mục`}
+              title="Đơn báo giá"
+              aria-label={`Mở giỏ đơn báo giá (${quoteBag.length} mục)`}
               onClick={() => setDrawerOpen(true)}
             >
-              <span>Đơn báo giá</span>
-              <span aria-hidden="true">·</span>
-              <span className="bag-cta-count">{quoteBag.length}</span>
+              <svg
+                className="bag-cta-icon"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="18" cy="20" r="1.5" />
+                <path d="M2.5 3.5h2.8l2.1 10.6a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.95-1.56L21.5 7.5H6.2" />
+              </svg>
+              {quoteBag.length > 0 && (
+                <span className="bag-cta-badge tabular-nums">
+                  {quoteBag.length > 99 ? '99+' : quoteBag.length}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -1532,7 +1551,10 @@ export default function App() {
 
             <div className="contact-address">
               <strong>Địa chỉ xưởng &amp; giao dịch</strong>
-              125 Mai Đăng Chơn, phường Ngũ Hành Sơn, Tp. Đà Nẵng
+              125 Mai Đăng Chơn, phường Ngũ Hành Sơn, Tp. Đà Nẵng ·{' '}
+              <a href="tel:0916037676" className="tabular-nums">
+                Hotline/Zalo: 0916 03 7676
+              </a>
             </div>
 
             <div>
@@ -1571,6 +1593,10 @@ export default function App() {
             <span className="footer-brand">DALI</span>
             <span aria-hidden="true">·</span>
             <span>Đựng vị ngon - Giữ chất riêng</span>
+            <span aria-hidden="true">·</span>
+            <a href="tel:0916037676" className="tabular-nums">
+              0916 03 7676
+            </a>
             <span aria-hidden="true">·</span>
             <a
               href={DALI_FACEBOOK_URL}
