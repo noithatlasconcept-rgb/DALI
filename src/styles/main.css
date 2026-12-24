@@ -145,7 +145,7 @@ textarea:focus-visible,
   background-size: 24px 24px;
 }
 
-/* Slim Dismissible 30% Promo Bar (36px) */
+/* Slim Dismissible Black Friday 30% Promo Bar (36px) */
 .promo-bar {
   position: fixed;
   top: 0;
@@ -153,8 +153,9 @@ textarea:focus-visible,
   right: 0;
   height: 36px;
   z-index: 55;
-  background: var(--accent);
-  color: #ffffff;
+  background: linear-gradient(90deg, #111010 0%, #241011 50%, #111010 100%);
+  border-bottom: 1px solid rgba(229, 184, 92, 0.32);
+  color: #f9f8f6;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -179,18 +180,24 @@ textarea:focus-visible,
   text-overflow: ellipsis;
 }
 
+.promo-bar-highlight {
+  color: #f2c96d;
+  font-weight: 800;
+}
+
 .promo-bar-code {
   font-family: var(--font-mono);
   font-weight: 700;
+  color: #f2c96d;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .promo-bar-cta {
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid #d42228;
+  background: #d42228;
   color: #ffffff;
   font-size: 12px;
   font-weight: 700;
@@ -201,7 +208,7 @@ textarea:focus-visible,
 }
 
 .promo-bar-cta:hover {
-  background: rgba(255, 255, 255, 0.26);
+  background: #ee3b41;
 }
 
 .promo-bar-close {
@@ -212,7 +219,7 @@ textarea:focus-visible,
   border-radius: 5px;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.84);
+  color: rgba(249, 248, 246, 0.72);
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
@@ -223,7 +230,7 @@ textarea:focus-visible,
 
 .promo-bar-close:hover {
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* Strict 3-Zone Top Bar (64px) */
@@ -773,6 +780,218 @@ textarea:focus-visible,
 
 .upload-logo-btn:hover {
   background: var(--surface-elevated);
+}
+
+/* SECTION 1.25: Black Friday & Year-End 30% Campaign Banner */
+.bf-section {
+  padding-block: clamp(24px, 4vw, 48px);
+}
+
+.bf-banner {
+  position: relative;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: #111010;
+  color: #f9f8f6;
+  border: 1px solid rgba(229, 184, 92, 0.32);
+  box-shadow: 0 28px 72px rgba(17, 16, 16, 0.28);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  align-items: stretch;
+}
+
+.bf-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 20%, rgba(212, 34, 40, 0.28) 0%, transparent 48%),
+    radial-gradient(circle at 62% 90%, rgba(229, 184, 92, 0.16) 0%, transparent 45%);
+}
+
+.bf-content {
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, 4vw, 48px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+}
+
+.bf-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f2c96d;
+  letter-spacing: 0.02em;
+}
+
+.bf-headline-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.bf-discount-display {
+  font-family: var(--font-mono);
+  font-size: clamp(3rem, 5.4vw, 4.75rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+  color: #ee3b41;
+}
+
+.bf-title {
+  font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  max-width: 24ch;
+  text-wrap: balance;
+}
+
+.bf-desc {
+  font-size: 15px;
+  color: rgba(244, 242, 238, 0.82);
+  line-height: 1.62;
+  max-width: 54ch;
+}
+
+.bf-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  padding: 12px 18px;
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(229, 184, 92, 0.28);
+}
+
+.bf-time-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+
+.bf-time-num {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: #f2c96d;
+}
+
+.bf-time-unit {
+  font-size: 11px;
+  color: rgba(244, 242, 238, 0.68);
+  margin-top: 3px;
+}
+
+.bf-time-sep {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: rgba(242, 201, 109, 0.48);
+  padding-bottom: 12px;
+}
+
+.bf-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.bf-cta-primary {
+  background: #d42228;
+  color: #ffffff;
+  border-color: #d42228;
+}
+
+.bf-cta-primary:hover {
+  background: #ee3b41;
+}
+
+.bf-code-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  border: 1px dashed rgba(242, 201, 109, 0.65);
+  background: rgba(242, 201, 109, 0.08);
+  color: #f9f8f6;
+  font-size: 14px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+}
+
+.bf-code-btn:hover {
+  background: rgba(242, 201, 109, 0.16);
+  border-color: #f2c96d;
+}
+
+.bf-code-val {
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  color: #f2c96d;
+  letter-spacing: 0.04em;
+}
+
+.bf-code-state {
+  font-size: 12.5px;
+  color: rgba(249, 248, 246, 0.78);
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.bf-visual {
+  position: relative;
+  min-height: 360px;
+  overflow: hidden;
+  border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.bf-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.bf-visual-caption {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  background: rgba(17, 16, 16, 0.82);
+  border: 1px solid rgba(242, 201, 109, 0.34);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #f9f8f6;
+}
+
+.bf-visual-caption span:last-child {
+  font-family: var(--font-mono);
+  color: #f2c96d;
+  font-weight: 700;
 }
 
 /* SECTION 1.5: Continuous Dual-Row Bidirectional Advertising Marquee Gallery */
@@ -1932,9 +2151,16 @@ textarea:focus-visible,
   .compare-grid,
   .order-grid,
   .contact-grid,
-  .sample-modal {
+  .sample-modal,
+  .bf-banner {
     grid-template-columns: 1fr;
     gap: 28px;
+  }
+
+  .bf-visual {
+    border-left: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 260px;
   }
 
   .marquee-header {

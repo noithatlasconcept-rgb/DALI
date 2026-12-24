@@ -9,6 +9,7 @@ import OffsetPlateInspector from './components/OffsetPlateInspector';
 import CupShowcaseMarquee, {
   CupGallerySample,
 } from './components/CupShowcaseMarquee';
+import BlackFridayBanner from './components/BlackFridayBanner';
 
 import heroCupCrimsonImg from './assets/images/dali_hero_cup_crimson_1797999970749.jpg';
 import cupMatchaImg from './assets/images/dali_cup_matcha_botanical_1797999971753.jpg';
@@ -22,7 +23,7 @@ gsap.registerPlugin(ScrollTrigger);
 const DALI_LOGO_SRC = '/assets/aistudio/image_690a7690.png';
 const DALI_FACEBOOK_URL = 'https://www.facebook.com/lynhuabaobidali/';
 const PROMO_DISCOUNT_RATE = 0.3;
-const PROMO_CODE = 'DALI30';
+const PROMO_CODE = 'BF30DALI';
 
 type HeroShowcaseId =
   | 'crimson-14oz'
@@ -708,20 +709,25 @@ export default function App() {
     <>
       <div className="grain-overlay" aria-hidden="true" />
 
-      {/* Slim Dismissible 30% Promotional Top Bar */}
+      {/* Slim Dismissible Black Friday 30% Promotional Top Bar */}
       {promoBannerVisible && (
-        <div className="promo-bar" role="region" aria-label="Khuyến mãi giảm 30%">
+        <div
+          className="promo-bar"
+          role="region"
+          aria-label="Khuyến mãi Black Friday cuối năm giảm 30%"
+        >
           <div className="promo-bar-inner">
             <span className="promo-bar-text">
-              Deal khuyến mãi DALI: Giảm ngay 30% đơn in ly giấy Offset 6 màu ·
-              Mã <span className="promo-bar-code">{PROMO_CODE}</span>
+              <span className="promo-bar-highlight">BLACK FRIDAY CUỐI NĂM</span>{' '}
+              · Giảm thẳng 30% in ly giấy Offset 6 màu DALI · Mã{' '}
+              <span className="promo-bar-code">{PROMO_CODE}</span>
             </span>
             <button
               type="button"
               className="promo-bar-cta"
               onClick={activateDealAndScroll}
             >
-              Áp dụng -30%
+              Chốt deal -30%
             </button>
             <button
               type="button"
@@ -956,6 +962,13 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        {/* SECTION 1.5: Bold Black Friday & Year-End 30% Promotional Banner */}
+        <BlackFridayBanner
+          promoCode={PROMO_CODE}
+          cupPhotoSrc={cupSpecialtyImg}
+          onClaimDeal={activateDealAndScroll}
+        />
 
         {/* SECTION 2: Continuous Alternating-Direction Cup Showcase Marquee */}
         <CupShowcaseMarquee
